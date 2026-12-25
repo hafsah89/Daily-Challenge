@@ -1,0 +1,45 @@
+{% extends "challenges/base.html" %}
+{% block title %}Account Settings — Daily Challenge{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Account Settings</h1>
+    <p class="muted">Manage your personal details and password.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Profile Details</h2>
+    <form method="post" class="form-stack">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="update_profile">
+      {% for field in profile_form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<small class="field-error">{{ field.errors|striptags }}</small>{% endif %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary">Save Profile</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Change Password</h2>
+    <form method="post" class="form-stack">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="change_password">
+      {% for field in password_form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<small class="field-error">{{ field.errors|striptags }}</small>{% endif %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-outline">Update Password</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

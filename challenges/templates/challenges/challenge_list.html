@@ -1,0 +1,53 @@
+{% extends "challenges/base.html" %}
+{% block title %}My Challenges — Daily Challenge{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>My Challenges</h1>
+    <p class="muted">Browse, filter, edit, or remove your personal challenges.</p>
+  </div>
+  <a href="{% url 'challenges:challenge_create' %}" class="btn btn-primary">+ New Challenge</a>
+</div>
+
+<div class="filter-bar">
+  {% for f in filters %}
+    <a href="?status={{ f }}" class="filter-pill {% if selected_filter == f %}active{% endif %}">{{ f }}</a>
+  {% endfor %}
+</div>
+
+<div class="grid-3">
+  {% for c in challenges %}
+    <article class="card challenge-card">
+      <div>
+        <div class="row-between mb-sm">
+          <span class="pill cat-{{ c.category|lower }}">{{ c.category }}</span>
+          <span class="status-pill status-{{ c.status|lower }}">{{ c.status }}</span>
+        </div>
+        <h3>{{ c.title }}</h3>
+        <p class="muted small">{{ c.daily_goal }}</p>
+        <p class="tiny muted mt-xs">{{ c.start_date|date:"M j" }} &ndash; {{ c.end_date|date:"M j, Y" }} ({{ c.total_days }} days)</p>
+      </div>
+      <div>
+        <div class="row-between small muted mb-xs">
+          <span>{{ c.completed_days }} / {{ c.total_days }} days</span>
+          <strong>{{ c.progress_percent }}%</strong>
+        </div>
+        <div class="progress-track mb-md">
+          <div class="progress-fill cat-bar-{{ c.category|lower }}" style="width: {{ c.progress_percent }}%;"></div>
+        </div>
+        <div class="card-actions">
+          <a href="{% url 'challenges:challenge_detail' c.pk %}" class="btn btn-dark btn-sm flex-1">Details</a>
+          <a href="{% url 'challenges:challenge_edit' c.pk %}" class="btn btn-outline btn-sm">Edit</a>
+          <a href="{% url 'challenges:challenge_delete' c.pk %}" class="btn btn-danger-outline btn-sm">Delete</a>
+        </div>
+      </div>
+    </article>
+  {% empty %}
+    <div class="card empty-state grid-span-all">
+      <p>No challenges match the <strong>{{ selected_filter }}</strong> filter.</p>
+      <a href="{% url 'challenges:challenge_create' %}" class="btn btn-primary btn-sm">+ Create Challenge</a>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

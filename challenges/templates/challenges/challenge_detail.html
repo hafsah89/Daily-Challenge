@@ -1,0 +1,83 @@
+{% extends "challenges/base.html" %}
+{% block title %}{{ challenge.title }} — Daily Challenge{% endblock %}
+
+{% block content %}
+<div class="row-between mb-md wrap gap-sm">
+  <a href="{% url 'challenges:challenge_list' %}" class="link-muted small">&larr; Back to My Challenges</a>
+  <div class="chip-row">
+    <a href="{% url 'challenges:challenge_edit' challenge.pk %}" class="btn btn-outline btn-sm">Edit</a>
+    <a href="{% url 'challenges:challenge_delete' challenge.pk %}" class="btn btn-danger-outline btn-sm">Delete</a>
+  </div>
+</div>
+
+<article class="card detail-card" data-challenge-card="{{ challenge.pk }}">
+  <div class="detail-top">
+    <div>
+      <div class="chip-row mb-xs">
+        <span class="pill cat-{{ challenge.category|lower }}">{{ challenge.category }}</span>
+        <span class="status-pill status-{{ challenge.status|lower }}" id="challengeStatus">{{ challenge.status }}</span>
+      </div>
+      <h1>{{ challenge.title }}</h1>
+      {% if challenge.description %}
+        <p class="muted">{{ challenge.description }}</p>
+      {% endif %}
+      <p class="goal-box"><strong>Daily Goal:</strong> {{ challenge.daily_goal }}</p>
+    </div>
+
+    <div class="mini-stats">
+      <div class="mini-stat">
+        <strong class="progress-pct">{{ challenge.progress_percent }}%</strong>
+        <span>Progress</span>
+      </div>
+      <div class="mini-stat">
+        <strong class="text-amber streak-value">{{ challenge.current_streak }}</strong>
+        <span>Streak</span>
+      </div>
+      <div class="mini-stat">
+        <strong class="days-left">{{ challenge.days_remaining }}</strong>
+        <span>Days Left</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress-block">
+    <div class="row-between small muted mb-xs">
+      <span>{{ challenge.start_date|date:"M j, Y" }} &ndash; {{ challenge.end_date|date:"M j, Y" }}</span>
+      <span><strong class="completed-days">{{ challenge.completed_days }}</strong> / {{ challenge.total_days }} days completed</span>
+    </div>
+    <div class="progress-track progress-lg">
+      <div class="progress-fill cat-bar-{{ challenge.category|lower }}" style="width: {{ challenge.progress_percent }}%;"></div>
+    </div>
+  </div>
+
+  <div class="mt-lg">
+    <h2 class="section-subtitle mb-sm">Daily Progress Tracker <span class="muted small">(click any day to toggle)</span></h2>
+    <div class="day-grid">
+      {% for d in days %}
+        <form method="post" action="{% url 'challenges:toggle_daily_log' challenge.pk d.iso %}" class="js-day-form" data-challenge-id="{{ challenge.pk }}">
+          {% csrf_token %}
+          <button
+            type="submit"
+            title="Day {{ d.number }} ({{ d.date|date:'M j, Y' }})"
+            class="day-cell {% if d.is_completed %}done{% elif d.is_today %}today{% endif %}"
+          >
+            <span>D{{ d.number }}</span>
+            <small>{% if d.is_completed %}&#10003;{% else %}{{ d.date|date:"j" }}{% endif %}</small>
+          </button>
+        </form>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if today_in_range %}
+    <form method="post" action="{% url 'challenges:save_daily_note' challenge.pk today_iso %}" class="note-form">
+      {% csrf_token %}
+      <label for="todayNote">Today's Reflection Note ({{ today|date:"M j" }})</label>
+      <div class="note-row">
+        <input type="text" id="todayNote" name="note" value="{{ today_note }}" class="form-control" placeholder="Write a quick note about how today went...">
+        <button type="submit" class="btn btn-primary btn-sm">Save Note</button>
+      </div>
+    </form>
+  {% endif %}
+</article>
+{% endblock %}

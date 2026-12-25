@@ -1,0 +1,19 @@
+{% extends "challenges/base.html" %}
+{% block title %}Delete Challenge — Daily Challenge{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <h1>Delete this challenge?</h1>
+    <p class="muted">
+      Are you sure you want to delete <strong>"{{ challenge.title }}"</strong>?
+      All daily progress logs for this challenge will be permanently removed.
+    </p>
+    <form method="post" class="row-end gap-sm mt-md">
+      {% csrf_token %}
+      <a href="{% url 'challenges:challenge_detail' challenge.pk %}" class="btn btn-ghost">Cancel</a>
+      <button type="submit" class="btn btn-danger">Yes, Delete</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

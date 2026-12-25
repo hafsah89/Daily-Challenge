@@ -1,0 +1,68 @@
+{% extends "challenges/base.html" %}
+{% block title %}Achievements — Daily Challenge{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Achievements</h1>
+    <p class="muted">Your milestones, unlocked badges, and completed challenges.</p>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="card stat-card">
+    <span class="stat-label">Total Days Completed</span>
+    <strong class="stat-value">{{ stats.total_completed_days }}</strong>
+  </div>
+  <div class="card stat-card">
+    <span class="stat-label">Longest Current Streak</span>
+    <strong class="stat-value">{{ stats.best_streak }} days</strong>
+  </div>
+  <div class="card stat-card">
+    <span class="stat-label">Challenges Finished</span>
+    <strong class="stat-value">{{ completed_challenges|length }}</strong>
+  </div>
+  <div class="card stat-card">
+    <span class="stat-label">Overall Rate</span>
+    <strong class="stat-value">{{ stats.overall_percent }}%</strong>
+  </div>
+</div>
+
+<section class="section">
+  <h2 class="section-subtitle mb-sm">Badges</h2>
+  <div class="grid-4">
+    {% for b in badges %}
+      <div class="card badge-card {% if not b.unlocked %}badge-locked{% endif %}">
+        <div class="badge-icon badge-{{ b.tone }}">
+          {% if b.unlocked %}&#9733;{% else %}&#128274;{% endif %}
+        </div>
+        <h3>{{ b.title }}</h3>
+        <p class="small muted">{{ b.description }}</p>
+        <span class="status-pill {% if b.unlocked %}status-active{% else %}status-pending{% endif %}">
+          {% if b.unlocked %}Unlocked{% else %}Locked{% endif %}
+        </span>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-subtitle mb-sm">Completed Challenges</h2>
+  <div class="grid-2">
+    {% for c in completed_challenges %}
+      <div class="card row-between gap-md">
+        <div>
+          <span class="status-pill status-completed">Completed</span>
+          <h3 class="mt-xs">{{ c.title }}</h3>
+          <p class="small muted">{{ c.start_date|date:"M j" }} &ndash; {{ c.end_date|date:"M j, Y" }} &bull; {{ c.completed_days }}/{{ c.total_days }} days</p>
+        </div>
+        <a href="{% url 'challenges:challenge_detail' c.pk %}" class="link-indigo small">View</a>
+      </div>
+    {% empty %}
+      <div class="card empty-state grid-span-all">
+        <p>Complete a challenge to showcase it here!</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

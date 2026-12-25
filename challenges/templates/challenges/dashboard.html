@@ -1,0 +1,102 @@
+{% extends "challenges/base.html" %}
+{% block title %}Dashboard — Daily Challenge{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow">{{ today|date:"l, F j, Y" }}</p>
+    <h1>Welcome back, {{ user.first_name|default:user.username }}</h1>
+  </div>
+  <a href="{% url 'challenges:challenge_create' %}" class="btn btn-primary">+ Create Challenge</a>
+</div>
+
+<div class="stats-grid">
+  <div class="card stat-card">
+    <span class="stat-label">Active Challenges</span>
+    <strong class="stat-value">{{ stats.active|length }}</strong>
+    <span class="stat-sub">{{ stats.pending|length }} pending start</span>
+  </div>
+  <div class="card stat-card">
+    <span class="stat-label">Today's Tasks</span>
+    <strong class="stat-value">{{ stats.done_today }} / {{ stats.active|length }}</strong>
+    <span class="stat-sub">completed today</span>
+  </div>
+  <div class="card stat-card">
+    <span class="stat-label">Best Streak</span>
+    <strong class="stat-value">{{ stats.best_streak }} days</strong>
+    <span class="stat-sub">keep the momentum</span>
+  </div>
+  <div class="card stat-card">
+    <span class="stat-label">Completed</span>
+    <strong class="stat-value">{{ stats.completed|length }}</strong>
+    <span class="stat-sub">{{ stats.overall_percent }}% overall rate</span>
+  </div>
+</div>
+
+<div class="dashboard-grid">
+  <section class="stack-md">
+    <div class="row-between">
+      <h2 class="section-subtitle">Active Challenges &amp; Today's Check-In</h2>
+      <a href="{% url 'challenges:challenge_list' %}" class="link-indigo small">View all &rarr;</a>
+    </div>
+
+    {% for c in active_challenges %}
+      <article class="card challenge-row" data-challenge-card="{{ c.pk }}">
+        <div class="row-between align-start gap-md">
+          <div>
+            <div class="chip-row">
+              <span class="pill cat-{{ c.category|lower }}">{{ c.category }}</span>
+              <span class="small muted">&#128293; <span class="streak-value">{{ c.current_streak }}</span>-day streak</span>
+            </div>
+            <h3><a href="{% url 'challenges:challenge_detail' c.pk %}" class="title-link">{{ c.title }}</a></h3>
+            <p class="muted small">{{ c.daily_goal }}</p>
+          </div>
+          <form method="post" action="{% url 'challenges:toggle_daily_log' c.pk today_iso %}" class="js-toggle-form" data-challenge-id="{{ c.pk }}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'challenges:dashboard' %}">
+            <button type="submit" class="btn btn-sm {% if c.today_completed %}btn-emerald{% else %}btn-soft{% endif %}">
+              {% if c.today_completed %}&#10003; Done Today{% else %}Mark Done{% endif %}
+            </button>
+          </form>
+        </div>
+        <div class="progress-block">
+          <div class="row-between small muted">
+            <span><strong class="completed-days">{{ c.completed_days }}</strong> of {{ c.total_days }} days completed</span>
+            <span><strong class="progress-pct">{{ c.progress_percent }}%</strong> &bull; <span class="days-left">{{ c.days_remaining }}</span>d left</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill cat-bar-{{ c.category|lower }}" style="width: {{ c.progress_percent }}%;"></div>
+          </div>
+        </div>
+      </article>
+    {% empty %}
+      <div class="card empty-state">
+        <p>You don't have any active challenges yet.</p>
+        <a href="{% url 'challenges:challenge_create' %}" class="btn btn-primary btn-sm">Create Your First Challenge</a>
+      </div>
+    {% endfor %}
+  </section>
+
+  <aside class="stack-md">
+    <h2 class="section-subtitle">Quick Overview</h2>
+    <div class="card stack-md">
+      <div>
+        <div class="row-between small mb-xs">
+          <span class="muted">Overall Completion</span>
+          <strong>{{ stats.overall_percent }}%</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill bg-indigo" style="width: {{ stats.overall_percent }}%;"></div>
+        </div>
+      </div>
+      <div class="summary-list">
+        <div class="row-between small"><span class="muted">Total challenges</span><strong>{{ total_challenges }}</strong></div>
+        <div class="row-between small"><span class="muted">Total days logged</span><strong>{{ stats.total_completed_days }}</strong></div>
+        <div class="row-between small"><span class="muted">Pending start</span><strong>{{ stats.pending|length }}</strong></div>
+        <div class="row-between small"><span class="muted">Completed</span><strong>{{ stats.completed|length }}</strong></div>
+      </div>
+      <a href="{% url 'challenges:achievements' %}" class="btn btn-amber btn-block btn-sm">View Achievements</a>
+    </div>
+  </aside>
+</div>
+{% endblock %}
