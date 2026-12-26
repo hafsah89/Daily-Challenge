@@ -77,3 +77,6 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "challenges:login"
 LOGIN_REDIRECT_URL = "challenges:dashboard"
 LOGOUT_REDIRECT_URL = "challenges:home"
+
+ALLOWED_HOSTS = ['daily-challenge.ethiodeploy.app', '127.0.0.1', 'localhost']
+CSRF_TRUSTED_ORIGINS = ['https://daily-challenge.ethiodeploy.app']
