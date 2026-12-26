@@ -80,3 +80,6 @@ LOGOUT_REDIRECT_URL = "challenges:home"
 
 ALLOWED_HOSTS = ['daily-challenge.ethiodeploy.app', '127.0.0.1', 'localhost']
 CSRF_TRUSTED_ORIGINS = ['https://daily-challenge.ethiodeploy.app']
+
+MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
+STATIC_ROOT = BASE_DIR / 'staticfiles'
