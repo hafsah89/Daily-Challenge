@@ -10,7 +10,9 @@ SECRET_KEY = os.environ.get(
 )
 
 DEBUG = True
-ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
+ALLOWED_HOSTS = ["127.0.0.1", "localhost"  "daily-challenge-gs2i.vercel.app",
+    "daily-challenge-gs2i-cae8xo222-hafsa-813a.vercel.app",
+    "daily-challenge-rust.vercel.app",]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
